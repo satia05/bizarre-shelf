@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14122b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Bizarre Shelf — Lecteur Part 7, 8 & 9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -40,10 +43,10 @@ body::after{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
   background:repeating-linear-gradient(-45deg,var(--text) 0 2px,transparent 2px 22px);
 }
-button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.5rem;
-  padding:1rem clamp(1rem,4vw,3rem);backdrop-filter:blur(14px);
+  padding:1rem max(clamp(1rem,4vw,3rem),env(safe-area-inset-right)) 1rem max(clamp(1rem,4vw,3rem),env(safe-area-inset-left));backdrop-filter:blur(14px);
   background:color-mix(in srgb,var(--bg) 70%,transparent);
   border-bottom:1px solid color-mix(in srgb,var(--a1) 20%,transparent);
 }
@@ -51,6 +54,7 @@ header{
   background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .switch{display:flex;gap:.3rem;padding:.3rem;border-radius:999px;background:var(--bg2);margin-left:auto}
 .switch button{padding:.55rem 1.2rem;border-radius:999px;font-weight:700;color:var(--muted);transition:.3s}
+.switch .short{display:none}
 .switch button.on{background:var(--grad);color:#111;box-shadow:0 6px 24px -6px var(--a2)}
 main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
 .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:2rem;align-items:end;margin:1rem 0 2.5rem}
@@ -66,8 +70,9 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
 .actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
 .btn{padding:.8rem 1.3rem;border-radius:14px;font-weight:700;background:var(--card);
   border:1px solid color-mix(in srgb,var(--a1) 30%,transparent);transition:.25s}
-.btn:hover{transform:translateY(-2px);border-color:var(--a1)}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);border-color:var(--a1)}}
 .btn.primary{background:var(--grad);color:#111;border:none}
+.btn small{font-weight:500;opacity:.7}
 .filter{margin-left:auto;display:flex;gap:.4rem}
 .filter button{padding:.45rem .9rem;border-radius:10px;color:var(--muted);font-size:.9rem}
 .filter button.on{background:var(--card);color:var(--text)}
@@ -80,8 +85,9 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
 .ch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
 .ch::before{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(180deg,transparent 35%,color-mix(in srgb,var(--bg) 92%,transparent))}
-.ch:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 18px 40px -14px var(--a2)}
-.ch:hover img{transform:scale(1.06)}
+@media (hover:hover){.ch:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 18px 40px -14px var(--a2)}
+.ch:hover img{transform:scale(1.06)}}
+.ch:active{transform:scale(.97)}
 .ch .n{font-family:"Bebas Neue";font-size:2.6rem;line-height:1}
 .ch .s{font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
 .ch.missing{opacity:.45;border:1px dashed color-mix(in srgb,var(--muted) 50%,transparent);background:transparent}
@@ -95,30 +101,33 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
   background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(6px)}
 .drop.on{display:grid}
 .drop div{font-family:"Bebas Neue";font-size:4rem;padding:3rem 4rem;border:3px dashed var(--a1);border-radius:32px}
-.toast{position:fixed;bottom:1.5rem;left:50%;transform:translate(-50%,150%);z-index:60;
+.toast{position:fixed;bottom:calc(1.5rem + env(safe-area-inset-bottom));left:50%;max-width:calc(100% - 2rem);text-align:center;transform:translate(-50%,150%);z-index:60;
   background:var(--card);border:1px solid var(--a1);padding:.9rem 1.4rem;border-radius:14px;transition:.35s}
-.toast.on{transform:translate(-50%,0)}
+.toast{opacity:0;visibility:hidden}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 .help{margin-top:3rem;color:var(--muted);font-size:.9rem;line-height:1.7;background:var(--card);
   padding:1.3rem 1.6rem;border-radius:18px;transition:background .6s}
 .help code{color:var(--a3)}
 /* Lecteur */
-#reader{position:fixed;inset:0;z-index:40;background:#07070b;display:none;flex-direction:column}
+#reader{position:fixed;inset:0;height:100dvh;z-index:40;background:#07070b;display:none;flex-direction:column}
 #reader.on{display:flex}
-.rbar{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:color-mix(in srgb,var(--bg) 92%,#000);
+.rbar{display:flex;align-items:center;gap:.8rem;flex-shrink:0;padding:max(.7rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) .7rem max(1rem,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 92%,#000);
   border-bottom:2px solid var(--a1);transition:transform .3s;z-index:2}
 #reader.hide .rbar{transform:translateY(-110%)}
-.rbar h2{font-family:"Bebas Neue";font-size:1.6rem;letter-spacing:.04em}
+.rbar h2{font-family:"Bebas Neue";font-size:1.6rem;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+.ctrls{display:flex;align-items:center;gap:.8rem}
 .rbar h2 span{color:var(--a1)}
 .rbar .sp{flex:1}
 .rbar button{padding:.45rem .8rem;border-radius:10px;background:var(--card);font-size:.9rem}
-.rbar button:hover{background:var(--a1);color:#111}
+@media (hover:hover){.rbar button:hover{background:var(--a1);color:#111}}
 .rbar .pg{color:var(--muted);font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
 .rbar{overflow-x:auto;scrollbar-width:none}
-.rbar button,.rbar h2{white-space:nowrap;flex-shrink:0}
+.rbar button,.rbar h2{white-space:nowrap}
+.rbar button,.rbar h2,.ctrls>*{flex-shrink:0}
 .rbar .grp{display:flex;align-items:center;gap:.25rem;background:var(--card);border-radius:10px;padding:.15rem;flex-shrink:0}
 .rbar .grp button{background:none;padding:.3rem .6rem}
 .rbar .grp span{min-width:3.2rem;text-align:center;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
-#pages{flex:1;overflow:auto;scroll-behavior:smooth;--z:1}
+#pages{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;--z:1}
 #pages.scroll img{display:block;margin:0 auto;width:calc(min(100%,900px) * var(--z));max-width:none}
 #pages.page,#pages.double{display:flex}
 .spread{margin:auto;flex-shrink:0;display:flex;justify-content:center;align-items:center;
@@ -133,14 +142,74 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
 #reader.rtl .spread.two img:last-child{object-position:right center}
 @keyframes pageIn{from{opacity:.3}}
 #reader.zoomed #pages:not(.scroll){cursor:grab}
-.prog{height:3px;background:#222;display:flex}
+.prog{height:3px;background:#222;display:flex;flex-shrink:0}
 .prog i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
 #reader.rtl.pmode .prog{justify-content:flex-end}
 .endnav{display:flex;justify-content:center;gap:1rem;padding:3rem 1rem}
 .zone{position:absolute;top:60px;bottom:0;width:30%;z-index:1;display:none}
 #reader.pmode:not(.zoomed) .zone{display:block}
 .zone.l{left:0}.zone.r{right:0}
-@media (max-width:800px){.hero{grid-template-columns:1fr}.stats{justify-content:flex-start}.filter{margin-left:0}}
+/* ---------- tablette ---------- */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:1.2rem;margin-bottom:1.8rem}
+  .stats{justify-content:flex-start}
+  .stat{flex:1;min-width:0;max-width:220px}
+  .filter{margin-left:0}
+  .actions .filter{width:100%}
+}
+/* ---------- mobile ---------- */
+@media (max-width:640px){
+  header{flex-wrap:wrap;gap:.6rem;padding-top:max(.7rem,env(safe-area-inset-top));padding-bottom:.7rem}
+  .logo{font-size:1.6rem}
+  .switch{width:100%;margin-left:0}
+  .switch button{flex:1;padding:.6rem .4rem;font-size:.9rem;min-height:44px}
+  .switch .long{display:none}.switch .short{display:inline}
+  main{padding:1rem max(1rem,env(safe-area-inset-left)) calc(2rem + env(safe-area-inset-bottom))}
+  .hero{margin-top:.5rem}
+  .hero h1{font-size:clamp(3.2rem,18vw,5rem)}
+  .hero p{font-size:.95rem}
+  .stat{padding:.8rem 1rem;border-radius:14px}
+  .stat b{font-size:2rem}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .actions .btn{min-height:48px;padding:.7rem .8rem;font-size:.9rem}
+  .actions .btn.primary,.actions .filter{grid-column:1/-1}
+  .actions .btn small{display:none}
+  .filter{background:var(--bg2);border-radius:12px;padding:.25rem}
+  .filter button{flex:1;min-height:40px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.6rem}
+  .ch{border-radius:12px;padding:.6rem}
+  .ch .n{font-size:2rem}
+  .ch .s{font-size:.6rem}
+  .ch .badge{top:.4rem;right:.4rem;font-size:.6rem}
+  .help{margin-top:2rem;padding:1rem 1.1rem;font-size:.85rem}
+  .drop div{font-size:2.2rem;padding:2rem;margin:1rem;text-align:center}
+  .empty{padding:2.5rem 1rem}
+}
+/* lecteur sur mobile et tablette : titre en haut, commandes en bas */
+@media (max-width:900px),(max-height:500px){
+  .rbar{gap:.6rem;padding-top:max(.55rem,env(safe-area-inset-top));padding-bottom:.55rem}
+  .rbar h2{font-size:1.35rem;flex:1 1 auto;min-width:0}
+  .rbar .sp{display:none}
+  .rbar button{min-height:40px;min-width:40px}
+  .ctrls{position:absolute;left:0;right:0;bottom:0;z-index:3;gap:.5rem;overflow-x:auto;scrollbar-width:none;
+    padding:.6rem max(.8rem,env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) max(.8rem,env(safe-area-inset-left));
+    background:color-mix(in srgb,var(--bg) 92%,#000);border-top:2px solid var(--a1);transition:transform .3s}
+  .ctrls::-webkit-scrollbar{display:none}
+  .ctrls button{font-size:.85rem}
+  #reader.hide .ctrls{transform:translateY(110%)}
+  #reader.hide .rbar{position:absolute;left:0;right:0;top:0}
+  #pages.scroll{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  #reader.hide #pages.scroll{padding-bottom:0}
+  .zone{top:56px;bottom:70px}
+  .endnav{flex-direction:column;align-items:stretch;padding:2rem 1rem}
+  .endnav .btn{min-height:48px}
+}
+@media (max-height:500px){
+  .rbar{padding-top:max(.35rem,env(safe-area-inset-top));padding-bottom:.35rem}
+  .rbar h2{font-size:1.2rem}
+  .ctrls{padding-top:.4rem;padding-bottom:calc(.4rem + env(safe-area-inset-bottom))}
+  .zone{top:48px;bottom:56px}
+}
 </style>
 </head>
 <body data-series="jojolion">
@@ -148,9 +217,9 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
 <header>
   <div class="logo">Bizarre Shelf</div>
   <nav class="switch">
-    <button data-s="sbr">Steel Ball Run</button>
+    <button data-s="sbr"><span class="long">Steel Ball Run</span><span class="short">SBR</span></button>
     <button data-s="jojolion" class="on">JoJolion</button>
-    <button data-s="jojolands">The JoJoLands</button>
+    <button data-s="jojolands"><span class="long">The JoJoLands</span><span class="short">JoJoLands</span></button>
   </nav>
 </header>
 
@@ -168,7 +237,7 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
   </section>
 
   <div class="actions">
-    <button class="btn primary" id="btnFiles">＋ Importer des fichiers (.cbz / .zip / images)</button>
+    <button class="btn primary" id="btnFiles">＋ Importer des fichiers <small>(.cbz / .zip / images)</small></button>
     <button class="btn" id="btnFolder">📁 Importer un dossier</button>
     <button class="btn" id="btnResume">▶ Reprendre la lecture</button>
     <div class="filter">
@@ -199,6 +268,7 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
     <h2 id="rTitle"></h2>
     <div class="sp"></div>
     <span class="pg" id="rPg"></span>
+    <div class="ctrls">
     <button id="rPrev">◀ Chap.</button>
     <button id="rNext">Chap. ▶</button>
     <button id="rMode">Mode</button>
@@ -206,6 +276,7 @@ main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
     <div class="grp"><button id="zOut" title="Dézoomer">−</button><span id="zLbl">100%</span><button id="zIn" title="Zoomer">+</button></div>
     <button id="rFs">⛶</button>
     <button id="rDel" title="Supprimer ce chapitre">🗑</button>
+    </div>
   </div>
   <div class="prog"><i id="rProg"></i></div>
   <div class="zone l" id="zl"></div><div class="zone r" id="zr"></div>
@@ -477,11 +548,12 @@ addEventListener("mousemove",e=>{
 });
 /* swipe mobile */
 let tch=null;
-pagesEl.addEventListener("touchstart",e=>{tch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
-pagesEl.addEventListener("touchend",e=>{
+R.addEventListener("touchstart",e=>{
+  tch=e.touches.length===1&&!e.target.closest(".rbar")?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+R.addEventListener("touchend",e=>{
   if(!tch||mode==="scroll"||zoom>1) return;
   const dx=e.changedTouches[0].clientX-tch.x,dy=e.changedTouches[0].clientY-tch.y; tch=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) stepVis(dx<0?1:-1);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();stepVis(dx<0?1:-1)}
 });
 $("#rDel").onclick=async()=>{
   if(!confirm(`Supprimer le chapitre ${cur.n} de ta bibliothèque ?`)) return;
