@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizarre Shelf — Lecteur Part 7, 8 & 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14122b; --bg2:#1d1a3d; --card:#24204a; --text:#f3efff; --muted:#a59fcf;
+  --a1:#b9a3ff; --a2:#ff7eb6; --a3:#5ce1e6;
+  --grad:linear-gradient(135deg,var(--a1),var(--a2) 55%,var(--a3));
+}
+body[data-series="sbr"]{
+  --bg:#1c120b; --bg2:#2a1b10; --card:#3a2616; --text:#fff4e2; --muted:#cfae88;
+  --a1:#f2b84b; --a2:#e0603a; --a3:#7cc6e8;
+}
+body[data-series="jojolands"]{
+  --bg:#04232b; --bg2:#073541; --card:#0b4150; --text:#eafffb; --muted:#8cc9c0;
+  --a1:#2de0c8; --a2:#ff8a3d; --a3:#ffd35c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:"Space Grotesk",system-ui,sans-serif;background:var(--bg);color:var(--text);
+  transition:background .6s,color .6s;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(40% 35% at 15% 10%,color-mix(in srgb,var(--a1) 28%,transparent),transparent 70%),
+    radial-gradient(35% 30% at 90% 20%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 70%),
+    radial-gradient(45% 40% at 60% 100%,color-mix(in srgb,var(--a3) 18%,transparent),transparent 70%);
+  transition:background .6s;animation:drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate(3%,-3%) rotate(3deg)}}
+/* motif "ゴゴゴ"-like: bandes diagonales abstraites */
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background:repeating-linear-gradient(-45deg,var(--text) 0 2px,transparent 2px 22px);
+}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.5rem;
+  padding:1rem clamp(1rem,4vw,3rem);backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 70%,transparent);
+  border-bottom:1px solid color-mix(in srgb,var(--a1) 20%,transparent);
+}
+.logo{font-family:"Bebas Neue",sans-serif;font-size:1.9rem;letter-spacing:.06em;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.switch{display:flex;gap:.3rem;padding:.3rem;border-radius:999px;background:var(--bg2);margin-left:auto}
+.switch button{padding:.55rem 1.2rem;border-radius:999px;font-weight:700;color:var(--muted);transition:.3s}
+.switch button.on{background:var(--grad);color:#111;box-shadow:0 6px 24px -6px var(--a2)}
+main{padding:clamp(1rem,4vw,3rem);max-width:1400px;margin:auto}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:2rem;align-items:end;margin:1rem 0 2.5rem}
+.hero h1{font-family:"Bebas Neue",sans-serif;font-size:clamp(3.5rem,10vw,8rem);line-height:.85;letter-spacing:.02em}
+.hero h1 span{display:block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:inline-block;margin-bottom:1rem;padding:.3rem .8rem;border-radius:999px;font-size:.8rem;
+  letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--a1);color:var(--a1)}
+.hero p{color:var(--muted);line-height:1.6;max-width:46ch;margin-top:1rem}
+.stats{display:flex;gap:1rem;flex-wrap:wrap;justify-content:flex-end}
+.stat{background:var(--card);border-radius:18px;padding:1rem 1.3rem;min-width:130px;transition:background .6s}
+.stat b{font-family:"Bebas Neue";font-size:2.4rem;display:block;color:var(--a1)}
+.stat small{color:var(--muted)}
+.actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
+.btn{padding:.8rem 1.3rem;border-radius:14px;font-weight:700;background:var(--card);
+  border:1px solid color-mix(in srgb,var(--a1) 30%,transparent);transition:.25s}
+.btn:hover{transform:translateY(-2px);border-color:var(--a1)}
+.btn.primary{background:var(--grad);color:#111;border:none}
+.filter{margin-left:auto;display:flex;gap:.4rem}
+.filter button{padding:.45rem .9rem;border-radius:10px;color:var(--muted);font-size:.9rem}
+.filter button.on{background:var(--card);color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem}
+.ch{
+  position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:var(--card);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:1rem;text-align:left;
+  transition:transform .3s,box-shadow .3s,background .6s;isolation:isolate;
+}
+.ch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+.ch::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,transparent 35%,color-mix(in srgb,var(--bg) 92%,transparent))}
+.ch:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 18px 40px -14px var(--a2)}
+.ch:hover img{transform:scale(1.06)}
+.ch .n{font-family:"Bebas Neue";font-size:2.6rem;line-height:1}
+.ch .s{font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.ch.missing{opacity:.45;border:1px dashed color-mix(in srgb,var(--muted) 50%,transparent);background:transparent}
+.ch.missing::before{display:none}
+.ch .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--grad)}
+.ch .badge{position:absolute;top:.7rem;right:.7rem;font-size:.7rem;padding:.2rem .5rem;border-radius:8px;
+  background:var(--a3);color:#111;font-weight:700}
+.empty{text-align:center;padding:4rem 1rem;color:var(--muted);border:2px dashed var(--card);border-radius:24px}
+.empty b{display:block;font-family:"Bebas Neue";font-size:2rem;color:var(--text);margin-bottom:.5rem}
+.drop{position:fixed;inset:0;z-index:50;display:none;place-items:center;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(6px)}
+.drop.on{display:grid}
+.drop div{font-family:"Bebas Neue";font-size:4rem;padding:3rem 4rem;border:3px dashed var(--a1);border-radius:32px}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translate(-50%,150%);z-index:60;
+  background:var(--card);border:1px solid var(--a1);padding:.9rem 1.4rem;border-radius:14px;transition:.35s}
+.toast.on{transform:translate(-50%,0)}
+.help{margin-top:3rem;color:var(--muted);font-size:.9rem;line-height:1.7;background:var(--card);
+  padding:1.3rem 1.6rem;border-radius:18px;transition:background .6s}
+.help code{color:var(--a3)}
+/* Lecteur */
+#reader{position:fixed;inset:0;z-index:40;background:#07070b;display:none;flex-direction:column}
+#reader.on{display:flex}
+.rbar{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:color-mix(in srgb,var(--bg) 92%,#000);
+  border-bottom:2px solid var(--a1);transition:transform .3s;z-index:2}
+#reader.hide .rbar{transform:translateY(-110%)}
+.rbar h2{font-family:"Bebas Neue";font-size:1.6rem;letter-spacing:.04em}
+.rbar h2 span{color:var(--a1)}
+.rbar .sp{flex:1}
+.rbar button{padding:.45rem .8rem;border-radius:10px;background:var(--card);font-size:.9rem}
+.rbar button:hover{background:var(--a1);color:#111}
+.rbar .pg{color:var(--muted);font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.rbar{overflow-x:auto;scrollbar-width:none}
+.rbar button,.rbar h2{white-space:nowrap;flex-shrink:0}
+.rbar .grp{display:flex;align-items:center;gap:.25rem;background:var(--card);border-radius:10px;padding:.15rem;flex-shrink:0}
+.rbar .grp button{background:none;padding:.3rem .6rem}
+.rbar .grp span{min-width:3.2rem;text-align:center;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#pages{flex:1;overflow:auto;scroll-behavior:smooth;--z:1}
+#pages.scroll img{display:block;margin:0 auto;width:calc(min(100%,900px) * var(--z));max-width:none}
+#pages.page,#pages.double{display:flex}
+.spread{margin:auto;flex-shrink:0;display:flex;justify-content:center;align-items:center;
+  width:calc(100% * var(--z));height:calc(100% * var(--z))}
+.spread img{max-width:100%;max-height:100%;object-fit:contain;display:block;user-select:none;
+  animation:pageIn .25s ease}
+.spread.two img{max-width:50%}
+.spread.two img:first-child{object-position:right center}
+.spread.two img:last-child{object-position:left center}
+#reader.rtl .spread{flex-direction:row-reverse}
+#reader.rtl .spread.two img:first-child{object-position:left center}
+#reader.rtl .spread.two img:last-child{object-position:right center}
+@keyframes pageIn{from{opacity:.3}}
+#reader.zoomed #pages:not(.scroll){cursor:grab}
+.prog{height:3px;background:#222;display:flex}
+.prog i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
+#reader.rtl.pmode .prog{justify-content:flex-end}
+.endnav{display:flex;justify-content:center;gap:1rem;padding:3rem 1rem}
+.zone{position:absolute;top:60px;bottom:0;width:30%;z-index:1;display:none}
+#reader.pmode:not(.zoomed) .zone{display:block}
+.zone.l{left:0}.zone.r{right:0}
+@media (max-width:800px){.hero{grid-template-columns:1fr}.stats{justify-content:flex-start}.filter{margin-left:0}}
+</style>
+</head>
+<body data-series="jojolion">
+
+<header>
+  <div class="logo">Bizarre Shelf</div>
+  <nav class="switch">
+    <button data-s="sbr">Steel Ball Run</button>
+    <button data-s="jojolion" class="on">JoJolion</button>
+    <button data-s="jojolands">The JoJoLands</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <span class="tag" id="partTag">Part 8</span>
+      <h1 id="title">Jojo<span>lion</span></h1>
+      <p id="desc"></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stImp">0</b><small>chapitres importés</small></div>
+      <div class="stat"><b id="stRead">0</b><small>chapitres lus</small></div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="btnFiles">＋ Importer des fichiers (.cbz / .zip / images)</button>
+    <button class="btn" id="btnFolder">📁 Importer un dossier</button>
+    <button class="btn" id="btnResume">▶ Reprendre la lecture</button>
+    <div class="filter">
+      <button data-f="all" class="on">Tous</button>
+      <button data-f="have">Importés</button>
+      <button data-f="unread">Non lus</button>
+    </div>
+  </div>
+  <input type="file" id="inFiles" multiple accept=".cbz,.zip,image/*" hidden>
+  <input type="file" id="inFolder" webkitdirectory multiple hidden>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="help">
+    <strong>Comment ça marche ?</strong> Ce lecteur fonctionne entièrement en local : tu importes tes propres
+    chapitres (achetés en numérique, scans de tes tomes…) et ils sont stockés dans ton navigateur.
+    Le numéro de chapitre est détecté dans le nom du fichier ou du dossier, ex. <code>JoJolion_042.cbz</code> ou
+    <code>Chapitre 12/001.jpg</code>. Tu peux aussi glisser-déposer des fichiers n'importe où sur la page.
+    Raccourcis dans le lecteur : <code>← →</code> pages, <code>M</code> mode (défilement / page / double page),
+    <code>D</code> sens de lecture, <code>+ −</code> ou <code>Ctrl + molette</code> zoom, <code>0</code> taille normale,
+    double-clic pour zoomer sur une case, <code>F</code> plein écran, <code>Échap</code> fermer. Sur mobile : swipe pour tourner les pages.
+  </div>
+</main>
+
+<div id="reader">
+  <div class="rbar">
+    <button id="rClose">✕</button>
+    <h2 id="rTitle"></h2>
+    <div class="sp"></div>
+    <span class="pg" id="rPg"></span>
+    <button id="rPrev">◀ Chap.</button>
+    <button id="rNext">Chap. ▶</button>
+    <button id="rMode">Mode</button>
+    <button id="rDir">Sens</button>
+    <div class="grp"><button id="zOut" title="Dézoomer">−</button><span id="zLbl">100%</span><button id="zIn" title="Zoomer">+</button></div>
+    <button id="rFs">⛶</button>
+    <button id="rDel" title="Supprimer ce chapitre">🗑</button>
+  </div>
+  <div class="prog"><i id="rProg"></i></div>
+  <div class="zone l" id="zl"></div><div class="zone r" id="zr"></div>
+  <div id="pages" class="scroll"></div>
+</div>
+
+<div class="drop" id="drop"><div>Lâche tes chapitres ici</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SERIES={
+  sbr:{name:"Steel Ball Run",tag:"Part 7 · 2004–2011",t:["Steel Ball","Run"],total:95,
+    desc:"Une course à travers l'Amérique de 1890. Palette désert : sable doré, rouille et ciel du Far West."},
+  jojolion:{name:"JoJolion",tag:"Part 8 · 2011–2021",t:["Jojo","lion"],total:110,
+    desc:"Morioh, ville portuaire. Mystères, identité et pastels électriques. Palette lavande, rose et turquoise."},
+  jojolands:{name:"The JoJoLands",tag:"Part 9 · depuis 2023",t:["The Jojo","Lands"],total:0,
+    desc:"Soleil, océan et coups montés. Palette lagon, coucher de soleil et or. Série en cours : la liste s'agrandit avec tes imports."}
+};
+let series=localStorage.getItem("bs-series")||"jojolion", filter="all";
+const $=s=>document.querySelector(s);
+
+/* ---------- IndexedDB ---------- */
+let db;
+const dbReady=new Promise((res,rej)=>{
+  const r=indexedDB.open("bizarre-shelf",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("ch");
+  r.onsuccess=()=>{db=r.result;res()}; r.onerror=()=>rej(r.error);
+});
+const tx=(mode,fn)=>new Promise((res,rej)=>{
+  const t=db.transaction("ch",mode),st=t.objectStore("ch"),q=fn(st);
+  t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error);
+});
+const dbPut=(k,v)=>tx("readwrite",s=>s.put(v,k));
+const dbGet=k=>tx("readonly",s=>s.get(k));
+const dbDel=k=>tx("readwrite",s=>s.delete(k));
+const dbKeys=()=>tx("readonly",s=>s.getAllKeys());
+
+/* ---------- état local ---------- */
+const prog=JSON.parse(localStorage.getItem("bs-prog")||"{}"); // key -> {p,total,done}
+const saveProg=()=>localStorage.setItem("bs-prog",JSON.stringify(prog));
+let keys=new Set(), covers={};
+
+/* ---------- ZIP / CBZ ---------- */
+const IMG=/\.(jpe?g|png|webp|gif|avif|bmp)$/i;
+const MIME={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",avif:"image/avif",bmp:"image/bmp"};
+const natSort=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"});
+async function readZip(file){
+  const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);
+  let e=-1;
+  for(let i=buf.length-22;i>=Math.max(0,buf.length-65557);i--) if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0) throw new Error("ZIP invalide");
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const out=[];
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),
+      nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(buf.subarray(p+46,p+46+nl));
+    p+=46+nl+el+cl;
+    if(!IMG.test(name)||name.includes("__MACOSX")) continue;
+    const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    const raw=buf.slice(start,start+cs), type=MIME[name.split(".").pop().toLowerCase()];
+    let blob;
+    if(method===0) blob=new Blob([raw],{type});
+    else if(method===8) blob=new Blob([await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()],{type});
+    else continue;
+    out.push({name,blob});
+  }
+  return out.sort((a,b)=>natSort(a.name,b.name)).map(o=>o.blob);
+}
+const chNum=s=>{const m=[...s.replace(/\.[a-z0-9]+$/i,"").matchAll(/\d+(?:\.\d+)?/g)];return m.length?parseFloat(m[m.length-1][0]):null};
+
+/* ---------- import ---------- */
+async function importFiles(files){
+  files=[...files]; if(!files.length) return;
+  toast("Import en cours…");
+  let added=0; const groups={};
+  for(const f of files){
+    if(/\.(cbz|zip)$/i.test(f.name)){
+      const num=chNum(f.name); if(num==null) continue;
+      try{const pages=await readZip(f); if(pages.length){await store(num,pages);added++}}
+      catch(err){console.error(err);toast("Erreur sur "+f.name)}
+    }else if(IMG.test(f.name)){
+      const path=f.webkitRelativePath||f.name, parts=path.split("/");
+      const dir=parts.length>1?parts[parts.length-2]:"__loose";
+      (groups[dir]=groups[dir]||[]).push(f);
+    }
+  }
+  for(const[dir,imgs] of Object.entries(groups)){
+    let num=dir==="__loose"?null:chNum(dir);
+    if(num==null){
+      const a=prompt(`${imgs.length} images sans numéro de chapitre détecté.\nQuel numéro de chapitre ?`);
+      num=a?parseFloat(a):null; if(num==null||isNaN(num)) continue;
+    }
+    imgs.sort((a,b)=>natSort(a.name,b.name));
+    await store(num,imgs.map(f=>new Blob([f],{type:f.type})));added++;
+  }
+  await refresh();
+  toast(added?`${added} chapitre(s) ajouté(s) à ${SERIES[series].name} ✦`:"Aucun chapitre reconnu");
+}
+async function store(num,pages){
+  const k=`${series}:${num}`; await dbPut(k,{pages,added:Date.now()});
+  if(covers[k]) URL.revokeObjectURL(covers[k]); delete covers[k];
+}
+
+/* ---------- rendu ---------- */
+function applySeries(){
+  document.body.dataset.series=series; localStorage.setItem("bs-series",series);
+  const S=SERIES[series];
+  $("#partTag").textContent=S.tag; $("#title").innerHTML=`${S.t[0]}<span>${S.t[1]}</span>`; $("#desc").textContent=S.desc;
+  document.querySelectorAll(".switch button").forEach(b=>b.classList.toggle("on",b.dataset.s===series));
+  render();
+}
+async function refresh(){keys=new Set(await dbKeys());render()}
+async function cover(k){
+  if(covers[k]) return covers[k];
+  const d=await dbGet(k); if(!d) return ""; return covers[k]=URL.createObjectURL(d.pages[0]);
+}
+function nums(){
+  const mine=[...keys].filter(k=>k.startsWith(series+":")).map(k=>parseFloat(k.split(":")[1]));
+  const set=new Set(mine); for(let i=1;i<=SERIES[series].total;i++) set.add(i);
+  return [...set].sort((a,b)=>a-b);
+}
+function render(){
+  const g=$("#grid"); g.innerHTML="";
+  const all=nums(); let have=0,read=0;
+  for(const n of all){
+    const k=`${series}:${n}`,h=keys.has(k),p=prog[k];
+    if(h) have++; if(p&&p.done) read++;
+    if(filter==="have"&&!h) continue;
+    if(filter==="unread"&&(p&&p.done)) continue;
+    const el=document.createElement("button");
+    el.className="ch"+(h?"":" missing");
+    el.innerHTML=`<span class="s">Chapitre</span><span class="n">${n}</span>`+
+      (p&&p.done?`<span class="badge">LU</span>`:"")+
+      (p&&!p.done&&p.total?`<span class="bar" style="width:${Math.round((p.p+1)/p.total*100)}%"></span>`:"");
+    if(h){
+      cover(k).then(u=>{if(u){const i=new Image();i.src=u;i.loading="lazy";i.alt="";el.prepend(i)}});
+      el.onclick=()=>openCh(n);
+    }else el.onclick=()=>{toast(`Chapitre ${n} pas encore importé`)};
+    g.append(el);
+  }
+  if(!g.children.length) g.innerHTML=`<div class="empty" style="grid-column:1/-1"><b>Rien ici pour l'instant</b>Importe tes fichiers .cbz, .zip ou des dossiers d'images pour commencer.</div>`;
+  $("#stImp").textContent=have; $("#stRead").textContent=read;
+}
+
+/* ---------- lecteur ---------- */
+const MODES={scroll:"Défilement",page:"Page",double:"Double page"};
+let cur=null,urls=[],pIdx=0,zoom=1;
+let mode=localStorage.getItem("bs-mode"); if(!MODES[mode]) mode="scroll";
+let rtl=(localStorage.getItem("bs-rtl")??"1")==="1";
+const pagesEl=$("#pages"),R=$("#reader");
+const ENDNAV=`<div class="endnav"><button class="btn" onclick="go(-1)">◀ Chapitre précédent</button><button class="btn primary" onclick="go(1)">Chapitre suivant ▶</button></div>`;
+async function openCh(n,toEnd){
+  const k=`${series}:${n}`,d=await dbGet(k); if(!d) return;
+  urls.forEach(URL.revokeObjectURL);
+  urls=d.pages.map(b=>URL.createObjectURL(b)); cur={n,k};
+  $("#rTitle").innerHTML=`${SERIES[series].name} <span>· Ch. ${n}</span>`;
+  R.classList.add("on"); document.body.style.overflow="hidden";
+  localStorage.setItem("bs-last-"+series,n);
+  const p=prog[k]; pIdx=toEnd?urls.length-1:(p&&!p.done?p.p:0);
+  setDir(rtl); setZoom(1); setMode(mode);
+}
+/* double page : la page 1 (couverture) seule, puis 2-3, 4-5… */
+const spreadStart=i=>i<=0?0:(i%2?i:i-1);
+function spreadPages(i){
+  if(mode!=="double") return [i];
+  const s=spreadStart(i); return s===0||s+1>=urls.length?[s]:[s,s+1];
+}
+function setMode(m){
+  mode=m; localStorage.setItem("bs-mode",m);
+  pagesEl.className=m; R.classList.toggle("pmode",m!=="scroll"); R.classList.remove("hide");
+  $("#rMode").textContent="Mode : "+MODES[m];
+  pagesEl.innerHTML=m==="scroll"
+    ?urls.map((u,i)=>`<img src="${u}" data-i="${i}" alt="Page ${i+1}" ${i>2?'loading="lazy"':""}>`).join("")+ENDNAV
+    :`<div class="spread"></div>`;
+  showPage(pIdx,true);
+}
+function setDir(v){
+  rtl=v; localStorage.setItem("bs-rtl",v?"1":"0"); R.classList.toggle("rtl",v);
+  $("#rDir").textContent=v?"Sens : ← manga":"Sens : → occidental";
+}
+function setZoom(z){
+  const old=zoom; zoom=Math.round(Math.max(1,Math.min(3,z))*4)/4;
+  const cx=(pagesEl.scrollLeft+pagesEl.clientWidth/2)/(pagesEl.scrollWidth||1),
+        cy=(pagesEl.scrollTop+pagesEl.clientHeight/2)/(pagesEl.scrollHeight||1);
+  pagesEl.style.setProperty("--z",zoom); $("#zLbl").textContent=Math.round(zoom*100)+"%";
+  R.classList.toggle("zoomed",zoom>1);
+  if(old!==zoom){pagesEl.style.scrollBehavior="auto";
+    pagesEl.scrollTo(cx*pagesEl.scrollWidth-pagesEl.clientWidth/2,cy*pagesEl.scrollHeight-pagesEl.clientHeight/2);
+    pagesEl.style.scrollBehavior=""}
+}
+function showPage(i,jump){
+  if(!urls.length) return;
+  pIdx=Math.max(0,Math.min(i,urls.length-1));
+  if(mode==="scroll"){
+    if(jump){pagesEl.style.scrollBehavior="auto";pagesEl.querySelectorAll("img")[pIdx].scrollIntoView();pagesEl.style.scrollBehavior=""}
+  }else{
+    const ps=spreadPages(pIdx),sp=pagesEl.querySelector(".spread"); pIdx=ps[0];
+    sp.classList.toggle("two",ps.length>1);
+    sp.innerHTML=ps.map(j=>`<img src="${urls[j]}" alt="Page ${j+1}" draggable="false">`).join("");
+    pagesEl.style.scrollBehavior="auto"; pagesEl.scrollTo(rtl?pagesEl.scrollWidth:0,0); pagesEl.style.scrollBehavior="";
+    const last=ps[ps.length-1]; for(let j=last+1;j<=last+4&&j<urls.length;j++) new Image().src=urls[j]; // préchargement
+  }
+  track();
+}
+function track(){
+  const total=urls.length,last=mode==="double"?spreadPages(pIdx).at(-1):pIdx;
+  $("#rPg").textContent=last!==pIdx?`${pIdx+1}-${last+1} / ${total}`:`${pIdx+1} / ${total}`;
+  $("#rProg").style.width=((last+1)/total*100)+"%";
+  const done=last>=total-1||(prog[cur.k]&&prog[cur.k].done);
+  prog[cur.k]={p:pIdx,total,done}; saveProg();
+}
+pagesEl.addEventListener("scroll",()=>{
+  if(mode!=="scroll") return;
+  const imgs=pagesEl.querySelectorAll("img"),mid=pagesEl.scrollTop+pagesEl.clientHeight/2;
+  let i=0; imgs.forEach((im,j)=>{if(im.offsetTop<=mid) i=j});
+  if(pagesEl.scrollTop+pagesEl.clientHeight>=pagesEl.scrollHeight-40) i=imgs.length-1;
+  if(i!==pIdx){pIdx=i;track()}
+  const r=$("#reader"),y=pagesEl.scrollTop; r.classList.toggle("hide",y>(r._y||0)&&y>80); r._y=y;
+},{passive:true});
+function step(d){
+  if(mode==="scroll") return pagesEl.scrollBy({top:d*pagesEl.clientHeight*.85});
+  let n;
+  if(mode==="double") n=d>0?spreadPages(pIdx).at(-1)+1:(pIdx-1<0?-1:spreadStart(pIdx-1));
+  else n=pIdx+d;
+  if(n>=urls.length) return go(1); if(n<0) return go(-1,true);
+  showPage(n);
+}
+/* d visuel : -1 = gauche, +1 = droite → converti selon le sens de lecture */
+const stepVis=d=>step(mode!=="scroll"&&rtl?-d:d);
+function go(d,toEnd){
+  const list=nums().filter(n=>keys.has(`${series}:${n}`)),i=list.indexOf(cur.n),n=list[i+d];
+  if(n==null) return toast(d>0?"Pas de chapitre suivant importé":"C'est le premier chapitre");
+  pIdx=0; openCh(n,toEnd);
+}
+function closeR(){
+  $("#reader").classList.remove("on","hide"); document.body.style.overflow="";
+  if(document.fullscreenElement) document.exitFullscreen(); render();
+}
+$("#rClose").onclick=closeR; $("#rPrev").onclick=()=>go(-1); $("#rNext").onclick=()=>go(1);
+const nextMode=()=>{const m=Object.keys(MODES);setZoom(1);setMode(m[(m.indexOf(mode)+1)%m.length])};
+$("#rMode").onclick=nextMode;
+$("#rDir").onclick=()=>{setDir(!rtl);if(mode!=="scroll")showPage(pIdx)};
+$("#zIn").onclick=()=>setZoom(zoom+.25); $("#zOut").onclick=()=>setZoom(zoom-.25);
+$("#rFs").onclick=()=>document.fullscreenElement?document.exitFullscreen():R.requestFullscreen();
+$("#zl").onclick=()=>stepVis(-1); $("#zr").onclick=()=>stepVis(1);
+/* clic au centre : masquer/afficher la barre ; double-clic : zoom sur la case */
+let drag=null;
+pagesEl.addEventListener("click",()=>{if(mode!=="scroll"&&!(drag&&drag.moved)) R.classList.toggle("hide")});
+pagesEl.addEventListener("dblclick",e=>{
+  if(mode==="scroll"||e.target.tagName!=="IMG") return;
+  const r=pagesEl.getBoundingClientRect(),fx=(e.clientX-r.left+pagesEl.scrollLeft)/pagesEl.scrollWidth,
+        fy=(e.clientY-r.top+pagesEl.scrollTop)/pagesEl.scrollHeight;
+  setZoom(zoom>1?1:2);
+  pagesEl.style.scrollBehavior="auto";
+  pagesEl.scrollTo(fx*pagesEl.scrollWidth-r.width/2,fy*pagesEl.scrollHeight-r.height/2);
+  pagesEl.style.scrollBehavior="";
+});
+pagesEl.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom+(e.deltaY<0?.25:-.25))}},{passive:false});
+/* glisser pour se déplacer quand c'est zoomé */
+pagesEl.addEventListener("mousedown",e=>{
+  if(zoom>1&&mode!=="scroll"){drag={x:e.clientX,y:e.clientY,l:pagesEl.scrollLeft,t:pagesEl.scrollTop,moved:false};e.preventDefault()}
+  else drag=null;
+});
+addEventListener("mousemove",e=>{
+  if(!drag||e.buttons!==1) return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>5) drag.moved=true;
+  pagesEl.scrollLeft=drag.l-dx; pagesEl.scrollTop=drag.t-dy;
+});
+/* swipe mobile */
+let tch=null;
+pagesEl.addEventListener("touchstart",e=>{tch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+pagesEl.addEventListener("touchend",e=>{
+  if(!tch||mode==="scroll"||zoom>1) return;
+  const dx=e.changedTouches[0].clientX-tch.x,dy=e.changedTouches[0].clientY-tch.y; tch=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) stepVis(dx<0?1:-1);
+});
+$("#rDel").onclick=async()=>{
+  if(!confirm(`Supprimer le chapitre ${cur.n} de ta bibliothèque ?`)) return;
+  await dbDel(cur.k); delete prog[cur.k]; saveProg(); closeR(); refresh();
+};
+document.addEventListener("keydown",e=>{
+  if(!$("#reader").classList.contains("on")) return;
+  const k=e.key.toLowerCase();
+  if(e.key==="ArrowRight"){e.preventDefault();stepVis(1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();stepVis(-1)}
+  else if(e.key===" "&&mode!=="scroll"&&zoom===1){e.preventDefault();step(1)}
+  else if(e.key==="Escape"&&!document.fullscreenElement) closeR();
+  else if(k==="m") nextMode();
+  else if(k==="d") $("#rDir").click();
+  else if(k==="f") $("#rFs").click();
+  else if(e.key==="+"||e.key==="=") setZoom(zoom+.25);
+  else if(e.key==="-") setZoom(zoom-.25);
+  else if(e.key==="0") setZoom(1);
+});
+
+/* ---------- UI ---------- */
+document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{series=b.dataset.s;applySeries()});
+document.querySelectorAll(".filter button").forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;document.querySelectorAll(".filter button").forEach(x=>x.classList.toggle("on",x===b));render()});
+$("#btnFiles").onclick=()=>$("#inFiles").click();
+$("#btnFolder").onclick=()=>$("#inFolder").click();
+$("#inFiles").onchange=e=>{importFiles(e.target.files);e.target.value=""};
+$("#inFolder").onchange=e=>{importFiles(e.target.files);e.target.value=""};
+$("#btnResume").onclick=()=>{
+  const n=localStorage.getItem("bs-last-"+series);
+  n&&keys.has(`${series}:${n}`)?openCh(parseFloat(n)):toast("Aucune lecture en cours pour cette série");
+};
+let dc=0;
+addEventListener("dragenter",e=>{e.preventDefault();dc++;$("#drop").classList.add("on")});
+addEventListener("dragleave",()=>{if(--dc<=0){dc=0;$("#drop").classList.remove("on")}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();dc=0;$("#drop").classList.remove("on");importFiles(e.dataTransfer.files)});
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+
+dbReady.then(()=>{applySeries();refresh()});
+</script>
+</body>
+</html>
